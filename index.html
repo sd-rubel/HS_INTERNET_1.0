@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>HS INTERNET | Customer Portal</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📶</text></svg>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#4338ca">
+    <meta name="description" content="HS Internet Customer Management Portal">
+    
+    <!-- External Resources -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4338ca 0%, #6d28d9 50%, #7e22ce 100%);
+            --card-shadow: 0 10px 25px -5px rgba(67, 56, 202, 0.15);
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Premium Card Styles */
+        .premium-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+        
+        .premium-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-shadow), 0 20px 40px -15px rgba(67, 56, 202, 0.3);
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: white;
+        }
+        
+        .status-expired {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+            color: white;
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 10px 25px -5px rgba(67, 56, 202, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px -5px rgba(67, 56, 202, 0.5);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+            border-radius: 10px;
+        }
+        
+        /* Animation Classes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .skeleton-loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite linear;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 640px) {
+            .premium-card {
+                margin: 0 8px;
+            }
+            
+            .fab {
+                bottom: 80px;
+                right: 20px;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            }
+            
+            .premium-card {
+                background: rgba(30, 41, 59, 0.95);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Top Header -->
+    <header class="fixed top-0 left-0 right-0 z-50" style="background: var(--primary-gradient); box-shadow: 0 4px 20px rgba(67, 56, 202, 0.2);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo Section -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/30 shadow-lg">
+                        <i class="fa-solid fa-bolt-lightning text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight text-white">HS INTERNET</h1>
+                        <p id="networkStatus" class="text-[9px] text-white/80 font-bold uppercase tracking-wider flex items-center gap-1">
+                            <span id="statusIndicator" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="lastSyncDisplay">Loading...</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <!-- Install Button -->
+                    <button id="installBtn" onclick="installApp()" 
+                            class="hidden bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all backdrop-blur-md border border-white/20 active:scale-95">
+                        <i class="fa-solid fa-download"></i> INSTALL
+                    </button>
+                    
+                    <!-- Sort Dropdown -->
+                    <div class="relative group">
+                        <select id="sortOrder" onchange="sortAndRender()" 
+                                class="appearance-none bg-white/10 border border-white/20 text-white text-[11px] font-bold py-2.5 pl-4 pr-8 rounded-xl outline-none cursor-pointer backdrop-blur-md">
+                            <option value="default" class="text-slate-900">SORT BY</option>
+                            <option value="name-asc" class="text-slate-900">Name A-Z</option>
+                            <option value="name-desc" class="text-slate-900">Name Z-A</option>
+                            <option value="status" class="text-slate-900">By Status</option>
+                            <option value="date" class="text-slate-900">By Date</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-white/60 text-xs pointer-events-none"></i>
+                    </div>
+                    
+                    <!-- Refresh Button -->
+                    <button onclick="refreshData(true)" 
+                            class="bg-white/10 p-2.5 rounded-xl transition-all active:scale-95 hover:bg-white/20 border border-white/20 backdrop-blur-md">
+                        <i id="syncIcon" class="fa-solid fa-arrows-rotate text-white text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="pb-5">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/50 text-sm"></i>
+                    <input type="text" id="searchInput" onkeyup="filterData()" 
+                           placeholder="Search customers by name, ID, or mobile..." 
+                           class="w-full pl-12 pr-4 py-3.5 bg-white/10 border border-white/20 rounded-2xl outline-none text-sm text-white placeholder-white/40 backdrop-blur-md focus:bg-white/15 focus:border-white/30 transition-all">
+                </div>
+                
+                <!-- Quick Stats -->
+                <div id="quickStats" class="flex items-center gap-4 mt-4 text-white/80 text-xs font-medium">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-users text-white/60"></i>
+                        <span id="totalCustomers">0</span> Total
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-check-circle text-emerald-300"></i>
+                        <span id="activeCustomers">0</span> Active
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-amber-300"></i>
+                        <span id="pendingCustomers">0</span> Pending
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-48 pb-24">
+        <!-- Loading Skeleton -->
+        <div id="loader" class="hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div class="premium-card p-6 skeleton-loading h-32"></div>
+                <div class="premium-card p-6 skeleton-loading h-32"></div>
+                <div class="premium-card p-6 skeleton-loading h-32"></div>
+                <div class="premium-card p-6 skeleton-loading h-32"></div>
+            </div>
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="hidden flex-col items-center justify-center py-20 text-center">
+            <i class="fa-solid fa-users-slash text-slate-300 text-5xl mb-4"></i>
+            <h3 class="text-lg font-bold text-slate-600 mb-2">No customers found</h3>
+            <p class="text-slate-400 text-sm">Try adjusting your search or filter</p>
+        </div>
+
+        <!-- Grid Container -->
+        <div id="gridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+    </main>
+
+    <!-- User Details Modal -->
+    <div id="userModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 animate-fadeInUp">
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <div class="h-3 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <div class="p-8">
+                <!-- Header -->
+                <div class="flex justify-between items-start mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
+                            <i class="fa-solid fa-user text-2xl text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <h2 id="modalName" class="text-xl font-bold text-slate-800">---</h2>
+                            <p id="modalBillingID" class="text-indigo-600 font-bold text-xs tracking-widest uppercase mt-1"></p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="fa-solid fa-xmark text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Customer Info -->
+                <div class="space-y-4 mb-8">
+                    <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                        <i class="fa-solid fa-id-card text-indigo-500 text-lg"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1">Customer ID</p>
+                            <p id="modalUserID" class="text-slate-800 font-bold"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                        <i class="fa-solid fa-phone text-emerald-500 text-lg"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1">Mobile Number</p>
+                            <p id="modalMobile" class="text-slate-800 font-bold"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                        <i class="fa-solid fa-wifi text-purple-500 text-lg"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1">Internet Package</p>
+                            <p id="modalPackage" class="text-indigo-600 font-bold text-lg"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-slate-100 transition-colors">
+                        <i class="fa-solid fa-calendar-day text-amber-500 text-lg"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1">Last Payment</p>
+                            <p id="modalLastPayment" class="text-slate-800 font-bold">Not Available</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <a id="payBtn" href="#" target="_blank" 
+                       class="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-2xl hover:from-indigo-700 hover:to-purple-700 shadow-lg transition-all active:scale-95">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span>Pay Now</span>
+                    </a>
+                    <button onclick="copyCustomerInfo()" 
+                            class="px-6 py-4 bg-slate-100 text-slate-700 font-bold rounded-2xl hover:bg-slate-200 transition-colors active:scale-95">
+                        <i class="fa-solid fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" onclick="scrollToTop()">
+        <i class="fa-solid fa-arrow-up"></i>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 right-6 z-[1000] bg-white rounded-2xl shadow-2xl p-4 max-w-sm transform translate-x-full transition-transform duration-300">
+        <div class="flex items-center gap-3">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>
+            <div>
+                <p id="toastMessage" class="font-bold text-slate-800">Message sent!</p>
+                <p class="text-xs text-slate-500 mt-1">Just now</p>
+            </div>
+            <button onclick="hideToast()" class="ml-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzfGqXMYp2p-Mv1fdE1XhBK5p4AQTw4gH8xOqgECW3j0yRCGfgRw-GOHd0C1XFICtug3Q/exec",
+            CACHE_TTL: 5 * 60 * 1000, // 5 minutes
+            OFFLINE_DATA_KEY: 'hs_offline_data',
+            SYNC_TIMESTAMP_KEY: 'hs_last_sync',
+            INSTALL_PROMPT_KEY: 'hs_install_prompt_shown'
+        };
+
+        // Global Variables
+        let userData = [];
+        let filteredData = [];
+        let deferredPrompt = null;
+        let onlineStatus = navigator.onLine;
+
+        // PWA Installation Logic
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button if not shown before
+            if (!localStorage.getItem(CONFIG.INSTALL_PROMPT_KEY)) {
+                setTimeout(() => {
+                    document.getElementById('installBtn').classList.remove('hidden');
+                    showToast('Install HS Internet for faster access', 'info');
+                    localStorage.setItem(CONFIG.INSTALL_PROMPT_KEY, 'true');
+                }, 3000);
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA installed successfully');
+            document.getElementById('installBtn').classList.add('hidden');
+            showToast('App installed successfully!', 'success');
+            deferredPrompt = null;
+        });
+
+        async function installApp() {
+            if (!deferredPrompt) {
+                showToast('Already installed or not supported', 'warning');
+                return;
+            }
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                document.getElementById('installBtn').classList.add('hidden');
+                showToast('App installation started...', 'success');
+            }
+            
+            deferredPrompt = null;
+        }
+
+        // Network Status Detection
+        window.addEventListener('online', () => {
+            onlineStatus = true;
+            document.getElementById('statusIndicator').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+            showToast('Back online. Syncing data...', 'success');
+            refreshData(true);
+        });
+
+        window.addEventListener('offline', () => {
+            onlineStatus = false;
+            document.getElementById('statusIndicator').className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+            showToast('You are offline. Using cached data.', 'warning');
+        });
+
+         // Main Data Functions
+        async function refreshData(forceSync = false) {
+            const loader = document.getElementById('loader');
+            const syncIcon = document.getElementById('syncIcon');
+            const syncDisplay = document.getElementById('lastSyncDisplay');
+            
+            // Get cached data
+            const cachedData = localStorage.getItem(CONFIG.OFFLINE_DATA_KEY);
+            const lastSync = localStorage.getItem(CONFIG.SYNC_TIMESTAMP_KEY);
+            const cacheAge = lastSync ? Date.now() - new Date(lastSync).getTime() : Infinity;
+
+            // Use cache if fresh and not forcing sync
+            if (cachedData && !forceSync && cacheAge < CONFIG.CACHE_TTL) {
+                userData = JSON.parse(cachedData);
+                updateStats(userData);
+                syncDisplay.textContent = `Synced ${formatTimeAgo(lastSync)}`;
+                sortAndRender();
+                return;
+            }
+
+            // Show loading state
+            syncIcon.classList.add('fa-spin');
+            loader.classList.remove('hidden');
+            document.getElementById('gridContainer').innerHTML = '';
+
+            try {
+                if (!onlineStatus) {
+                    throw new Error('No internet connection');
+                }
+
+                const response = await fetch(CONFIG.SCRIPT_URL + '?t=' + Date.now());
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                userData = data;
+                
+                // Update cache
+                const timestamp = new Date().toISOString();
+                localStorage.setItem(CONFIG.OFFLINE_DATA_KEY, JSON.stringify(data));
+                localStorage.setItem(CONFIG.SYNC_TIMESTAMP_KEY, timestamp);
+                
+                // Update UI
+                updateStats(data);
+                syncDisplay.textContent = `Synced ${formatTimeAgo(timestamp)}`;
+                showToast('Data synced successfully!', 'success');
+                sortAndRender();
+                
+            } catch (error) {
+                console.error('Sync error:', error);
+                
+                // Fallback to cached data
+                if (cachedData) {
+                    userData = JSON.parse(cachedData);
+                    updateStats(userData);
+                    sortAndRender();
+                    showToast(`Using cached data (${formatTimeAgo(lastSync)})`, 'warning');
+                } else {
+                    showToast('No data available. Please check connection.', 'error');
+                    document.getElementById('gridContainer').innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <i class="fa-solid fa-wifi-slash text-slate-300 text-4xl mb-4"></i>
+                            <h3 class="text-lg font-bold text-slate-600 mb-2">No Connection</h3>
+                            <p class="text-slate-400 mb-4">Unable to load customer data</p>
+                            <button onclick="refreshData(true)" class="px-6 py-2 bg-indigo-600 text-white rounded-xl font-bold">
+                                Retry
+                            </button>
+                        </div>
+                    `;
+                }
+            } finally {
+                loader.classList.add('hidden');
+                syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        function updateStats(data) {
+            const total = data.length;
+            const active = data.filter(u => u.status === 'active' || !u.status).length;
+            const pending = data.filter(u => u.status === 'pending').length;
+            
+            document.getElementById('totalCustomers').textContent = total;
+            document.getElementById('activeCustomers').textContent = active;
+            document.getElementById('pendingCustomers').textContent = pending;
+        }
+
+        function sortAndRender() {
+            const order = document.getElementById('sortOrder').value;
+            let dataToSort = [...userData];
+            
+            switch(order) {
+                case 'name-asc':
+                    dataToSort.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                    break;
+                case 'name-desc':
+                    dataToSort.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+                    break;
+                case 'status':
+                    dataToSort.sort((a, b) => {
+                        const statusA = a.status || 'active';
+                        const statusB = b.status || 'active';
+                        return statusA.localeCompare(statusB);
+                    });
+                    break;
+                case 'date':
+                    // Assuming there's a lastPayment field
+                    dataToSort.sort((a, b) => new Date(b.lastPayment || 0) - new Date(a.lastPayment || 0));
+                    break;
+            }
+            
+            filteredData = dataToSort;
+            renderGrid(filteredData);
+        }
+
+        function renderGrid(data) {
+            const container = document.getElementById('gridContainer');
+            const noResults = document.getElementById('noResults');
+            
+            if (data.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            
+            container.innerHTML = data.map((user, index) => {
+                const status = user.status || 'active';
+                const statusClass = status === 'active' ? 'status-active' : 
+                                 status === 'pending' ? 'status-pending' : 'status-expired';
+                
+                return `
+                    <div onclick="openModal(${index})" 
+                         class="premium-card p-5 cursor-pointer animate-fadeInUp"
+                         style="animation-delay: ${index * 50}ms">
+                        <!-- Card Header -->
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center">
+                                    <i class="fa-solid fa-user text-indigo-500"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h3 class="font-bold text-slate-800 truncate text-sm">${user.name || 'Unnamed Customer'}</h3>
+                                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                                        <i class="fa-solid fa-id-badge text-[10px]"></i>
+                                        ${user.id_num || 'N/A'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="status-badge ${statusClass}">
+                                ${status.toUpperCase()}
+                            </div>
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-slate-600">
+                                <i class="fa-solid fa-phone text-slate-400 text-xs"></i>
+                                <span class="text-sm font-semibold">${user.mobile || 'N/A'}</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-wifi text-indigo-400 text-xs"></i>
+                                    <span class="text-xs font-bold text-indigo-600">${user.pakage || 'Basic'}</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterData() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            if (!query) {
+                filteredData = [...userData];
+                renderGrid(filteredData);
+                return;
+            }
+            
+            const results = userData.filter(user => {
+                return (
+                    (user.name && user.name.toLowerCase().includes(query)) ||
+                    (user.mobile && user.mobile.includes(query)) ||
+                    (user.id_num && user.id_num.toLowerCase().includes(query)) ||
+                    (user.pakage && user.pakage.toLowerCase().includes(query))
+                );
+            });
+            
+            filteredData = results;
+            renderGrid(results);
+        }
+
+        // Modal Functions
+        function openModal(index) {
+            const user = filteredData[index];
+            const modal = document.getElementById('userModal');
+            const content = document.getElementById('modalContent');
+            
+            // Set modal content
+            document.getElementById('modalName').textContent = user.name || 'Unnamed Customer';
+            document.getElementById('modalBillingID').textContent = user.id_num || 'N/A';
+            document.getElementById('modalUserID').textContent = user.user_id || 'N/A';
+            document.getElementById('modalMobile').textContent = user.mobile || 'N/A';
+            document.getElementById('modalPackage').textContent = user.pakage || 'Basic';
+            
+            // Set payment link
+            const payBtn = document.getElementById('payBtn');
+            if (user.id_num) {
+                payBtn.href = `https://ispbill.com/pay.php?c=1021&q=${encodeURIComponent(user.id_num)}`;
+                payBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                payBtn.href = '#';
+                payBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            
+            // Show modal with animation
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('userModal');
+            const content = document.getElementById('modalContent');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        function copyCustomerInfo() {
+            const name = document.getElementById('modalName').textContent;
+            const id = document.getElementById('modalBillingID').textContent;
+            const mobile = document.getElementById('modalMobile').textContent;
+            
+            const text = `Customer: ${name}\nID: ${id}\nMobile: ${mobile}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Customer info copied!', 'success');
+            });
+        }
+
+        // Utility Functions
+        function formatTimeAgo(timestamp) {
+            if (!timestamp) return 'Never';
+            
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            // Set icon based on type
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-xmark',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+            
+            const colors = {
+                success: 'text-emerald-500',
+                error: 'text-red-500',
+                warning: 'text-amber-500',
+                info: 'text-blue-500'
+            };
+            
+            toastIcon.className = `fa-solid ${icons[type] || icons.info} ${colors[type] || colors.info} text-xl`;
+            toastMessage.textContent = message;
+            
+            // Show toast
+            toast.classList.remove('translate-x-full');
+            
+            // Auto hide after 4 seconds
+            setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('translate-x-full');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial load
+            refreshData(false);
+            
+            // Add click outside modal to close
+            document.getElementById('userModal').addEventListener('click', (e) => {
+                if (e.target.id === 'userModal') {
+                    closeModal();
+                }
+            });
+            
+            // Add enter key support for search
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    filterData();
+                }
+            });
+            
+            // Initialize network status
+            document.getElementById('statusIndicator').className = 
+                onlineStatus ? 
+                'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse' :
+                'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        });
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // IMPORTANT: Use relative path for GitHub Pages
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('SW registered:', registration);
+                }).catch(error => {
+                    console.log('SW registration failed:', error);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
